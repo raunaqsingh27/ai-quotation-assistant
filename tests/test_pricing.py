@@ -6,7 +6,7 @@ from quotation.schema import QuoteRequest, ServerItem
 
 
 def request(bandwidth="none", **server):
-    spec = {"role": "app", "vcpu": 4, "ram_gb": 8, "storage_gb": 160} | server
+    spec = {"role": "app", "qty": 1, "vcpu": 4, "ram_gb": 8, "storage_gb": 160} | server
     return QuoteRequest(client="Demo", servers=[ServerItem(**spec)], bandwidth=bandwidth)
 
 

@@ -3,7 +3,8 @@ import streamlit as st
 from quotation.ingest import check_length, read_document
 from quotation.llm import extract
 from quotation.pricing import RATES, price
-from quotation.schema import QuoteRequest
+from quotation.schema import QuoteRequest, ServerItem
+from quotation.sizing import questions, suggest
 
 st.set_page_config(page_title="AI Quotation Assistant", layout="wide")
 st.title("AI Quotation Assistant")
@@ -18,6 +19,7 @@ if st.button("Extract", type="primary") and (upload or pasted.strip()):
         with st.spinner("Reading the requirement..."):
             state.result, state.provider = extract(text)
         state.text = text
+        state.notes = []
         state.run = state.get("run", 0) + 1
     except (RuntimeError, ValueError) as exc:
         st.error(str(exc))
@@ -47,7 +49,33 @@ bandwidth = st.selectbox("Bandwidth", options, index=options.index(result.bandwi
 discount = st.number_input("Discount %", 0, RATES["max_discount_percent"], 0, key=f"disc{run}")
 
 try:
-    servers = [{k: v for k, v in row.items() if v is not None and v == v} for row in rows]
+    servers = [ServerItem(**{k: v for k, v in row.items() if v is not None and v == v})
+               for row in rows]
+except ValueError as exc:
+    st.error(f"Check the table: {exc}")
+    st.stop()
+
+asks = [q for server in servers for q in questions(server)]
+if bandwidth == "none":
+    asks.append("How much internet bandwidth do you need?")
+if asks:
+    st.subheader("Questions for the client")
+    st.code("\n".join(f"- {q}" for q in asks), language=None)
+if any(server.missing() for server in servers) and st.button("Suggest missing specs"):
+    try:
+        with st.spinner("Searching the sizing guide..."):
+            sized = [suggest(x, state.text) if x.missing() else (x, None) for x in servers]
+        state.result = QuoteRequest(client=client, bandwidth=bandwidth,
+                                    servers=[x for x, _ in sized])
+        state.notes = [note for _, note in sized if note]
+        state.run += 1
+        st.rerun()
+    except (RuntimeError, ValueError) as exc:
+        st.error(str(exc))
+for note in state.get("notes", []):
+    st.info(f"Assumed, please confirm. {note}")
+
+try:
     quote = price(QuoteRequest(client=client, servers=servers, bandwidth=bandwidth), discount)
 except ValueError as exc:
     st.error(f"Cannot price yet: {exc}")

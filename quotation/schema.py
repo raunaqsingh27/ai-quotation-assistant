@@ -9,7 +9,7 @@ class Strict(BaseModel):
 
 class ServerItem(Strict):
     role: str
-    qty: int = Field(1, ge=1)
+    qty: int | None = Field(None, ge=1)
     vcpu: int | None = Field(None, ge=1)
     ram_gb: int | None = Field(None, ge=1)
     storage_gb: int | None = Field(None, ge=1)
@@ -22,7 +22,7 @@ class ServerItem(Strict):
     assumed: bool = False  # True if specs were suggested, not stated
 
     def missing(self) -> list[str]:
-        fields = ["vcpu", "ram_gb", "storage_gb"]
+        fields = ["qty", "vcpu", "ram_gb", "storage_gb"]
         if self.managed_os:
             fields.append("os")
         return [f for f in fields if getattr(self, f) is None]

@@ -6,3 +6,4 @@ groq
 streamlit
 pdfplumber
 openpyxl
+rank-bm25
