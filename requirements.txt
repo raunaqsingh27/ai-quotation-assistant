@@ -1,2 +1,6 @@
 pydantic>=2.7
 pytest>=8
+python-dotenv
+google-genai
+groq
+streamlit
