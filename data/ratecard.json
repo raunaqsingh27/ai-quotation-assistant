@@ -1,0 +1,14 @@
+{
+  "bases": [
+    {"vcpu": 2, "ram_gb": 4, "storage_gb": 80, "price": 3200},
+    {"vcpu": 4, "ram_gb": 8, "storage_gb": 160, "price": 6100},
+    {"vcpu": 8, "ram_gb": 16, "storage_gb": 320, "price": 11800},
+    {"vcpu": 16, "ram_gb": 32, "storage_gb": 640, "price": 22900}
+  ],
+  "addons": {"vcpu": 900, "ram_gb": 350, "storage_50gb": 300},
+  "management": {"linux_per_vm": 2500, "windows_per_vcpu": 900, "antivirus_per_vm": 800,
+                 "backup_per_vm": 1200, "database_per_vm": 6000},
+  "bandwidth_annual": {"none": 0, "10mbps": 120000, "100mbps": 360000, "250mbps": 780000},
+  "gst_percent": 18,
+  "max_discount_percent": 25
+}
